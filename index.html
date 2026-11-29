@@ -73,7 +73,18 @@ ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px
 .cform textarea{width:100%;border-radius:16px;border:2px solid var(--line);background:#0003;color:#fff;font:inherit;font-size:17px;padding:12px 16px;resize:vertical}
 .cform textarea::placeholder{color:#ffffff80}
 .crow{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
-#ckind .dd{--c:var(--pink)}#ckind .tt{--c:var(--blue)}
+#cpage .dd{--c:var(--pink)}#cpage .tt{--c:var(--blue)}
+#cpage{display:none}.cards #setup,.cards #game{display:none}.cards #cpage{display:block}
+.wide{width:100%;margin-top:4px}
+.ptitle{font-size:clamp(26px,6vw,34px);font-weight:700;margin:4px 0 14px}
+.tabs{margin-bottom:14px}.tabs button{flex:1}
+#cpage[data-m=one] #bform,#cpage[data-m=many] #cform{display:none}
+#bkind .aa{--c:linear-gradient(90deg,var(--pink),var(--blue))}#bkind button,#cfilt button{flex:1}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}.lhead h2{margin:0}
+#cpage .clist{max-height:none;overflow:visible}
+.brow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.brow #badd{grid-column:1/-1}
+#bnote.good{color:var(--gold);font-weight:600}
+.btn:disabled{opacity:.45}
 .clist{flex-direction:column;flex-wrap:nowrap;align-items:stretch;max-height:320px;overflow-y:auto}
 .cc{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:#0003;animation:pop .3s}
 .cc i{font-style:normal;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:700}
@@ -165,13 +176,8 @@ ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px
  </div>
  <div class="panel">
   <h2>Write your own cards</h2>
-  <form id="cform" class="cform">
-   <div class="seg" id="ckind" role="group" aria-label="Card type"><button type="button" data-k="d" class="dd">! Dare</button><button type="button" data-k="t" class="tt">? Truth</button></div>
-   <textarea id="ctext" rows="2" maxlength="200" placeholder="e.g. Sing a song for {p} in a baby voice" aria-label="Card text"></textarea>
-   <div class="crow"><button type="button" class="ghost" id="ins">+ Random player</button><button class="btn" type="submit">Add card</button></div>
-  </form>
-  <p class="note">Tap “+ Random player” to insert {p}. In the game it becomes another player’s name, matched by sex like the other packs.</p>
-  <ul id="clist" class="clist"></ul>
+  <p class="note" id="ownsum" style="margin:0 0 12px"></p>
+  <button class="btn wide" id="opencards">✎ Write or paste cards →</button>
  </div>
  <div class="panel">
   <h2>Match players by sex</h2>
@@ -182,6 +188,33 @@ ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px
   <p class="note" id="mem"></p><button class="link" id="forget">Forget which cards everyone has had</button>
  </div>
  <button class="go" id="start" disabled>Let’s play</button>
+</section>
+
+<section id="cpage" data-m="one">
+ <div class="top"><button class="ghost" id="cback">← Back</button><span id="ccount" class="note" style="margin:0"></span></div>
+ <h2 class="ptitle">Our cards</h2>
+ <div class="panel">
+  <div class="seg tabs" id="cmode" role="group" aria-label="How to add"><button type="button" data-m="one">Write one</button><button type="button" data-m="many">Paste a list</button></div>
+  <form id="cform" class="cform">
+   <div class="seg" id="ckind" role="group" aria-label="Card type"><button type="button" data-k="d" class="dd">! Dare</button><button type="button" data-k="t" class="tt">? Truth</button></div>
+   <textarea id="ctext" rows="3" maxlength="300" placeholder="e.g. Sing a song for {p} in a baby voice" aria-label="Card text"></textarea>
+   <div class="crow"><button type="button" class="ghost" id="ins">+ Random player</button><button class="btn" type="submit">Add card</button></div>
+   <p class="note" id="cnote" style="margin:0">Tap “+ Random player” to insert {p}. In the game it becomes another player’s name, matched by sex like the other packs.</p>
+  </form>
+  <form id="bform" class="cform">
+   <div class="seg" id="bkind" role="group" aria-label="Cards in the list are"><button type="button" data-k="d" class="dd">! Dares</button><button type="button" data-k="t" class="tt">? Truths</button><button type="button" data-k="a" class="aa">Auto</button></div>
+   <textarea id="btext" rows="9" placeholder="Paste your list here, one card per line" aria-label="List of cards" autocomplete="off" autocorrect="off"></textarea>
+   <div class="brow"><button type="button" class="ghost" id="bpaste">📋 Paste</button><button type="button" class="ghost" id="bclear">Clear</button><button class="btn" type="submit" id="badd" disabled>Add cards</button></div>
+   <p class="note" id="bnote" style="margin:0"></p>
+   <p class="note" style="margin:0">One card per line. Numbers and bullets like “1.” or “-” are removed, and duplicates are skipped. <b>Auto</b>: lines ending in “?” become truths, the rest dares. Lines that just say “Truths:” or “Dares:” switch the type for the lines below them. Write [player] or {p} where another player’s name should go.</p>
+  </form>
+ </div>
+ <div class="panel">
+  <div class="lhead"><h2>Your cards</h2></div>
+  <div class="seg" id="cfilt" role="group" aria-label="Show"><button type="button" data-f="all">All</button><button type="button" data-f="d" class="dd">Dares</button><button type="button" data-f="t" class="tt">Truths</button></div>
+  <ul id="clist" class="clist"></ul>
+  <button class="link" id="cwipe">Delete all our cards</button>
+ </div>
 </section>
 
 <section id="game" data-s="spin">
@@ -245,11 +278,19 @@ let seen=load('tod-seen',{});
 const save=()=>put('tod-v1',st);
 let sex='m',cur=-1,last=-1,kind='t',lastUsed=new Map(),drawN=0,turns=[],rot=0,busy=false;
 
-let ck='d';
+let ck='d',bk='d',cf='all';
 function renderSetup(){
  $('#cats').innerHTML=PACKS.map(([c,n])=>`<button class="chip${c==='wild'?' wild':''}${c==='custom'?' own':''}" data-c="${c}">${n} <small>${DB[c].t.length+DB[c].d.length}</small></button>`).join('');
- $('#clist').innerHTML=['d','t'].flatMap(k=>st.custom[k].map((t,i)=>`<li class="cc ${k}"><i>${k==='t'?'?':'!'}</i><span>${esc(t)}</span><button class="x" data-k="${k}" data-i="${i}" aria-label="Delete card">×</button></li>`)).join('')||'<li class="empty">No cards yet. Everyone can add their own!</li>';
+ const nd=st.custom.d.length,nt=st.custom.t.length,on=st.cats.includes('custom');
+ $('#ownsum').textContent=nd+nt?`${nd} dare${nd===1?'':'s'} and ${nt} truth${nt===1?'':'s'} written by your group.`+(on?' “Our cards” is on.':' Turn on “Our cards” above to play them.'):'Write cards one at a time or paste a whole list at once.';
+ $('#ccount').textContent=`${nd} dares · ${nt} truths`;
+ const ks=cf==='all'?['d','t']:[cf];
+ $('#clist').innerHTML=ks.flatMap(k=>st.custom[k].map((t,i)=>`<li class="cc ${k}"><i>${k==='t'?'?':'!'}</i><span>${esc(t)}</span><button class="x" data-k="${k}" data-i="${i}" aria-label="Delete card">×</button></li>`)).join('')||`<li class="empty">${nd+nt?'None of this type yet.':'No cards yet. Everyone can add their own!'}</li>`;
+ $('#cwipe').style.display=nd+nt?'':'none';
  $$('#ckind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===ck));
+ $$('#bkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===bk));
+ $$('#cfilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===cf));
+ $$('#cmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===$('#cpage').dataset.m));
  $('#plist').innerHTML=st.players.map((p,i)=>`<li class="pl ${p.sex}"><span class="badge">${p.sex==='m'?'♂&#xFE0E;':'♀&#xFE0E;'}</span><span>${esc(p.name)}</span><button class="x" data-i="${i}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('')||'<li class="empty">Add at least 2 players to start.</li>';
  $$('#cats .chip').forEach(b=>b.setAttribute('aria-pressed',st.cats.includes(b.dataset.c)));
  $$('#match button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.match));
@@ -268,8 +309,64 @@ $('#match').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.match
 $('#ckind').onclick=e=>{const b=e.target.closest('button');if(!b)return;ck=b.dataset.k;renderSetup()};
 $('#ins').onclick=()=>{const t=$('#ctext'),a=t.selectionStart??t.value.length;t.value=t.value.slice(0,a)+'{p}'+t.value.slice(t.selectionEnd??a);t.focus();t.selectionStart=t.selectionEnd=a+3};
 $('#cform').onsubmit=e=>{e.preventDefault();const v=$('#ctext').value.replace(/\s+/g,' ').trim();if(!v)return;
- if(!st.custom[ck].includes(v))st.custom[ck].unshift(v);if(!st.cats.includes('custom'))st.cats.push('custom');$('#ctext').value='';save();renderSetup()};
+ const dup=st.custom[ck].some(x=>x.toLowerCase()===v.toLowerCase());
+ if(!dup)st.custom[ck].unshift(v);if(!st.cats.includes('custom'))st.cats.push('custom');$('#ctext').value='';save();renderSetup();
+ $('#cnote').textContent=dup?'You already have that card.':(ck==='t'?'Truth':'Dare')+' added ✓';$('#ctext').focus()};
 $('#clist').onclick=e=>{const b=e.target.closest('.x');if(!b)return;st.custom[b.dataset.k].splice(+b.dataset.i,1);save();renderSetup()};
+
+// ---- Cards page (its own screen, reachable at #cards) ----
+function showView(){
+ const on=location.hash==='#cards';document.body.classList.toggle('cards',on);
+ if(on)document.body.classList.remove('playing');renderSetup();scrollTo(0,0);if(on)bPreview();
+}
+$('#opencards').onclick=()=>{history.pushState({cards:1},'','#cards');showView()};
+$('#cback').onclick=()=>{if(history.state&&history.state.cards)history.back();else{history.replaceState(null,'',location.pathname+location.search);showView()}};
+addEventListener('popstate',showView);
+$('#cmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#cpage').dataset.m=b.dataset.m;renderSetup();bPreview()};
+$('#bkind').onclick=e=>{const b=e.target.closest('button');if(!b)return;bk=b.dataset.k;renderSetup();bPreview()};
+$('#cfilt').onclick=e=>{const b=e.target.closest('button');if(!b)return;cf=b.dataset.f;renderSetup()};
+$('#cwipe').onclick=()=>{const n=st.custom.d.length+st.custom.t.length;
+ if(!confirm(`Delete all ${n} of your own cards? This can’t be undone.`))return;st.custom.d.length=0;st.custom.t.length=0;save();renderSetup();bPreview()};
+
+// Turns pasted text into cards. One per line; strips numbering/bullets/quotes; handles "Truths:"/"Dares:" headings.
+function parseBulk(raw){
+ const out=[],seenNow=new Set();let dupes=0,sec=null;
+ for(let l of raw.split(/\r\n|\r|\n|\u2028|\u2029/)){
+  l=l.replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim();
+  if(!l)continue;
+  const h=l.match(/^[#*_\s]*(truths?|dares?)[*_\s]*:?[*_\s]*$/i);
+  if(h){sec=/^t/i.test(h[1])?'t':'d';continue}
+  let k=null;
+  const pre=l.match(/^(truth|dare|t|d)\s*[:\-–—]\s+/i);
+  if(pre){k=/^t/i.test(pre[1])?'t':'d';l=l.slice(pre[0].length)}
+  l=l.replace(/^(?:[-–—•*·▪●◦►>✅✔☐]+\s*|\(?\d{1,3}[.)\]:]\s*|\d{1,3}\s+[-–—]\s+)/,'').trim();
+  l=l.replace(/^["“”'‘’«](.*)["“”'‘’»]$/,'$1').trim();
+  l=l.replace(/\[(?:player|name|person|someone|p)\]|\{(?:player|name|person|someone)\}|<(?:player|name|person)>/gi,'{p}');
+  if(l.length<2)continue;
+  if(!k)k=sec||(bk==='a'?(/\?\s*$/.test(l)?'t':'d'):bk);
+  const key=k+'|'+l.toLowerCase();
+  if(seenNow.has(key)||st.custom[k].some(x=>x.toLowerCase()===l.toLowerCase())){dupes++;continue}
+  seenNow.add(key);out.push({k,text:l});
+ }
+ return {cards:out,dupes};
+}
+const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+function bPreview(){
+ const {cards,dupes}=parseBulk($('#btext').value),d=cards.filter(c=>c.k==='d').length,t=cards.length-d;
+ const n=$('#bnote');n.classList.remove('good');
+ n.textContent=cards.length?`Found ${plural(cards.length,'card')}: ${plural(d,'dare')}, ${plural(t,'truth')}.`+(dupes?` ${plural(dupes,'duplicate')} skipped.`:''):(dupes?`All ${plural(dupes,'card')} are already in your list.`:'');
+ $('#badd').disabled=!cards.length;$('#badd').textContent=cards.length?`Add ${plural(cards.length,'card')}`:'Add cards';
+}
+$('#btext').addEventListener('input',bPreview);
+$('#bclear').onclick=()=>{$('#btext').value='';bPreview();$('#btext').focus()};
+if(navigator.clipboard&&navigator.clipboard.readText)$('#bpaste').onclick=async()=>{
+ try{const t=await navigator.clipboard.readText();if(t){const a=$('#btext');a.value=a.value&&!a.value.endsWith('\n')?a.value+'\n'+t:a.value+t;bPreview()}}
+ catch(e){$('#btext').focus();$('#bnote').textContent='Tap and hold in the box, then choose Paste.'}};
+else $('#bpaste').style.display='none';
+$('#bform').onsubmit=e=>{e.preventDefault();const {cards}=parseBulk($('#btext').value);if(!cards.length)return;
+ ['d','t'].forEach(k=>st.custom[k].unshift(...cards.filter(c=>c.k===k).map(c=>c.text)));
+ if(!st.cats.includes('custom'))st.cats.push('custom');save();$('#btext').value='';$('#btext').blur();bPreview();renderSetup();
+ const n=$('#bnote');n.textContent=`Added ${plural(cards.length,'card')} ✓  “Our cards” is turned on.`;n.classList.add('good')};
 $('#forget').onclick=()=>{seen={};put('tod-seen',seen);renderSetup()};
 
 $('#start').onclick=()=>{st.players.forEach(p=>p.score=0);turns=st.players.map(()=>0);lastUsed.clear();drawN=0;cur=-1;last=-1;
@@ -346,7 +443,7 @@ function tick(){
  parts=parts.filter(p=>p.life>0&&p.y<cv.height+20);
  raf=parts.length?requestAnimationFrame(tick):0;
 }
-renderSetup();
+showView();
 }
 </script>
 <script>
