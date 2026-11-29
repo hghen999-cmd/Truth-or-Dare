@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1b0f36">
+<title>Truth or Dare</title>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Truth or Dare">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Fredoka;font-style:normal;font-weight:400;font-display:swap;src:url(fredoka-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:500;font-display:swap;src:url(fredoka-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:600;font-display:swap;src:url(fredoka-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:700;font-display:swap;src:url(fredoka-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:400;font-display:swap;src:url(fredoka-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:500;font-display:swap;src:url(fredoka-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:600;font-display:swap;src:url(fredoka-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Fredoka;font-style:normal;font-weight:700;font-display:swap;src:url(fredoka-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* VOICE: loud, playful party game for a room full of friends
+   IDEA: a round party table with a glossy bottle; pink dares vs blue truths
+   PICTURE: the table itself, players seated around it, bottle spinning in the middle
+   COLOUR and TYPE: night purple ground, magenta-pink and sky-blue fields, gold accent; Fredoka rounded
+   LAYOUT: one centred column, setup panels, then the table with choices and cards below */
+:root{color-scheme:dark;--bg:#1b0f36;--ink:#fff;--soft:#ffffffb3;--pink:#ec3a83;--mag:#b02fc4;--blue:#2d7cf0;--sky:#52bfff;--gold:#ffd23f;--panel:#ffffff12;--line:#ffffff24}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.blobs i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;animation:float 16s ease-in-out infinite alternate}
+.blobs i:nth-child(1){width:55vmax;height:55vmax;background:var(--mag);left:-20vmax;top:-15vmax}
+.blobs i:nth-child(2){width:50vmax;height:50vmax;background:var(--blue);right:-20vmax;bottom:-20vmax;animation-delay:-6s}
+.blobs i:nth-child(3){width:28vmax;height:28vmax;background:var(--pink);right:10vw;top:20vh;animation-delay:-11s;opacity:.35}
+@keyframes float{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+.wrap{max-width:720px;margin:0 auto;padding:calc(clamp(18px,4vw,40px) + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(60px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.logo{position:relative;width:64px;height:58px;flex:none}
+.logo span{position:absolute;width:40px;height:52px;border-radius:12px;display:grid;place-items:center;font-weight:700;font-size:30px;box-shadow:0 8px 20px #0006}
+.logo .q{left:0;top:4px;background:linear-gradient(160deg,var(--sky),var(--blue));transform:rotate(-12deg);animation:wig 3s ease-in-out infinite}
+.logo .e{right:0;top:0;background:linear-gradient(160deg,var(--mag),var(--pink));transform:rotate(12deg);animation:wig 3s ease-in-out infinite reverse}
+@keyframes wig{50%{transform:rotate(0) translateY(-4px)}}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;margin:0;font-weight:700}
+h1 em{font-style:normal;color:var(--sky)}h1 b{color:var(--pink)}
+h2{font-size:20px;margin:0 0 12px;font-weight:600}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:20px;margin-bottom:16px;backdrop-filter:blur(8px)}
+.add{display:flex;gap:10px;flex-wrap:wrap}
+.add input{flex:1 1 180px;height:52px;border-radius:16px;border:2px solid var(--line);background:#0003;color:#fff;font:inherit;font-size:17px;padding:0 16px}
+.add input::placeholder{color:#ffffff80}
+.seg{display:flex;flex-wrap:wrap;background:#0003;border-radius:16px;padding:4px;gap:4px}
+.seg button{min-height:44px;padding:0 14px;border-radius:12px;font-weight:600;color:var(--soft);transition:.25s}
+.seg button[aria-pressed=true]{color:#fff;background:var(--c,#ffffff30);box-shadow:0 4px 14px #0005}
+.sex .m{--c:var(--blue)}.sex .f{--c:var(--pink)}
+.btn{min-height:52px;padding:0 22px;border-radius:16px;font-weight:600;background:#fff;color:var(--bg);transition:transform .15s}
+.btn:active{transform:scale(.95)}
+ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.pl{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 8px;border-radius:999px;animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.m-bg,.pl.m,.tag.m{background:linear-gradient(135deg,var(--blue),var(--sky))}.f-bg,.pl.f,.tag.f{background:linear-gradient(135deg,var(--mag),var(--pink))}
+.badge{width:28px;height:28px;border-radius:50%;background:#fff3;display:grid;place-items:center;font-size:16px}
+.pl .x{width:32px;height:32px;border-radius:50%;background:#0003;font-size:20px;line-height:1}
+.empty{color:var(--soft)}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);font-weight:600;color:var(--soft);transition:.25s}
+.chip small{opacity:.7;font-weight:500}
+.chip[aria-pressed=true]{background:#fff;color:var(--bg);border-color:#fff;transform:translateY(-2px)}
+.chip.wild[aria-pressed=true]{background:linear-gradient(90deg,#ff5e1a,var(--pink),var(--mag));color:#fff;border-color:transparent;animation:shake 1.6s ease-in-out infinite}
+@keyframes shake{0%,80%,100%{rotate:0}85%{rotate:-4deg}90%{rotate:4deg}95%{rotate:-2deg}}
+.chip.own[aria-pressed=true]{background:var(--gold);border-color:var(--gold)}
+.cform{display:grid;gap:10px}
+.cform textarea{width:100%;border-radius:16px;border:2px solid var(--line);background:#0003;color:#fff;font:inherit;font-size:17px;padding:12px 16px;resize:vertical}
+.cform textarea::placeholder{color:#ffffff80}
+.crow{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap}
+#ckind .dd{--c:var(--pink)}#ckind .tt{--c:var(--blue)}
+.clist{flex-direction:column;flex-wrap:nowrap;align-items:stretch;max-height:320px;overflow-y:auto}
+.cc{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 10px;border-radius:14px;background:#0003;animation:pop .3s}
+.cc i{font-style:normal;flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-weight:700}
+.cc.d i{background:var(--pink)}.cc.t i{background:var(--blue)}
+.cc span{flex:1;overflow-wrap:anywhere;font-size:15px}
+.cc .x{flex:none;width:36px;height:36px;border-radius:50%;background:#ffffff14;font-size:20px}
+.note{color:var(--soft);font-size:14px;margin:10px 0 0}
+.link{color:var(--soft);text-decoration:underline;min-height:44px;font-size:14px}
+.go{width:100%;min-height:64px;border-radius:22px;font-size:22px;font-weight:700;background:linear-gradient(90deg,var(--blue),var(--mag),var(--pink));background-size:200%;animation:shine 4s linear infinite;box-shadow:0 10px 30px #ec3a8355}
+.go:disabled{opacity:.4;animation:none;cursor:not-allowed}
+@keyframes shine{to{background-position:200%}}
+#game{display:none}.playing #setup{display:none}.playing #game{display:block}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:10px}
+.ghost{min-height:44px;padding:0 16px;border-radius:14px;background:var(--panel);border:1px solid var(--line);font-weight:500}
+#who{text-align:center;font-size:clamp(26px,6.5vw,40px);font-weight:700;line-height:1.15;margin:4px 0 8px;overflow-wrap:anywhere;min-height:1.2em}
+#who.land{animation:land .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes land{from{transform:scale(1.5);filter:blur(4px)}}
+.table{position:relative;width:min(100%,460px);aspect-ratio:1;margin:0 auto}
+.felt{position:absolute;inset:15%;border-radius:50%;background:radial-gradient(circle at 40% 32%,#43287f,#23134d 62%,#170b35);box-shadow:inset 0 0 0 8px #ffffff14,inset 0 -18px 40px #0006,0 24px 60px #000a;cursor:pointer}
+.felt::before{content:"";position:absolute;inset:9%;border-radius:50%;border:2px dashed #ffffff22}
+.bottle{position:absolute;left:50%;top:50%;width:17%;height:52%;transform:translate(-50%,-50%) rotate(0deg);filter:drop-shadow(0 10px 8px #0008);pointer-events:none}
+.bottle svg{width:100%;height:100%;display:block}
+.spinning .bottle{transition:transform 3.8s cubic-bezier(.12,.8,.2,1)}
+.seat{position:absolute;width:86px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;transition:transform .35s}
+.av{position:relative;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:20px;box-shadow:0 6px 16px #0007,inset 0 2px 0 #fff5;border:3px solid #ffffff30;transition:.35s}
+.av b{position:absolute;right:-8px;top:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--gold);color:var(--bg);font-size:13px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.av b.pop{animation:pop .5s}
+.seat span{font-size:14px;font-weight:600;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 6px #000}
+.seat.on{transform:translate(-50%,-50%) scale(1.22);z-index:2}
+.seat.on .av{border-color:var(--gold);box-shadow:0 0 0 6px #ffd23f40,0 0 30px var(--gold)}
+.hint{text-align:center;color:var(--soft);margin:6px 0 0}
+.spinbtn{display:block;margin:12px auto 0;min-height:56px;padding:0 34px;border-radius:18px;font-weight:700;font-size:19px;background:var(--gold);color:var(--bg);box-shadow:0 8px 24px #ffd23f44}
+.spinbtn:disabled{opacity:.5}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.big{position:relative;height:clamp(130px,30vw,180px);border-radius:26px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 16px 36px #0007,inset 0 2px 0 #fff5;transition:transform .2s;overflow:hidden}
+.big::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 40%,#fff4 50%,transparent 60%);transform:translateX(-100%);animation:gleam 3.5s ease-in-out infinite}
+.big .s{font-size:clamp(56px,13vw,84px);line-height:1;text-shadow:0 6px 0 #0003}
+.big .l{font-size:clamp(18px,4.5vw,24px)}
+.big.t{background:linear-gradient(160deg,var(--sky),var(--blue));transform:rotate(-2deg);animation:bob 2.6s ease-in-out infinite}
+.big.d{background:linear-gradient(160deg,var(--mag),var(--pink));transform:rotate(2deg);animation:bob 2.6s ease-in-out infinite -1.3s}
+.big.d::after{animation-delay:-1.7s}
+.big:hover{transform:scale(1.04) rotate(0)}
+@keyframes bob{50%{translate:0 -6px}}
+@keyframes gleam{60%,100%{transform:translateX(100%)}}
+.rand{display:block;margin:14px auto 0}
+.card{border-radius:30px;padding:clamp(22px,5vw,36px);min-height:300px;display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center;box-shadow:0 20px 50px #0008,inset 0 2px 0 #fff5;animation:flip .6s cubic-bezier(.2,1.3,.4,1);margin-top:8px}
+@keyframes flip{from{transform:perspective(900px) rotateY(90deg) scale(.7);opacity:0}}
+.card.t{background:linear-gradient(160deg,var(--sky),var(--blue))}.card.d{background:linear-gradient(160deg,var(--mag),var(--pink))}
+.card .kind{font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;gap:10px}
+.card .kind i{font-style:normal;width:40px;height:40px;border-radius:12px;background:#fff3;display:grid;place-items:center;font-size:26px}
+#text{font-size:clamp(22px,5.4vw,32px);line-height:1.25;font-weight:600;margin:0;text-wrap:balance}
+.tag{padding:0 10px;border-radius:10px;white-space:nowrap;box-shadow:0 0 0 2px #fff8}
+#cat{color:#ffffffcc;font-size:14px}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.acts button{min-height:56px;border-radius:16px;font-weight:600;background:var(--panel);border:1px solid var(--line)}
+.acts .ok{background:#fff;color:var(--bg);border:0}
+.st{display:none}
+#game[data-s=spin] .s-spin,#game[data-s=choose] .s-choose,#game[data-s=card] .s-card{display:block}
+#game[data-s=choose] .pick.s-choose,#game[data-s=card] .acts.s-card{display:grid}
+#game[data-s=card] .card.s-card{display:flex}
+#game[data-s=card] .table{display:none}
+#fx{position:fixed;inset:0;pointer-events:none;width:100%;height:100%;z-index:5}
+@media(max-width:600px){.acts button{font-size:15px}.seat{width:72px}.seat span{font-size:13px;max-width:72px}.av{width:42px;height:42px;font-size:18px}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important}.spinning .bottle{transition:none}}
+</style></head><body>
+<div class="blobs"><i></i><i></i><i></i></div>
+<canvas id="fx"></canvas>
+<main class="wrap">
+<header><div class="logo" aria-hidden="true"><span class="q">?</span><span class="e">!</span></div><h1><em>Truth</em> or <b>Dare</b></h1></header>
+
+<section id="setup">
+ <div class="panel">
+  <h2>Players</h2>
+  <form class="add" id="addf">
+   <input id="name" maxlength="16" placeholder="Player name" autocomplete="off" aria-label="Player name">
+   <div class="seg sex" role="group" aria-label="Sex">
+    <button type="button" class="m" data-s="m" aria-pressed="true">♂&#xFE0E; Male</button>
+    <button type="button" class="f" data-s="f" aria-pressed="false">♀&#xFE0E; Female</button>
+   </div>
+   <button class="btn" type="submit">Add</button>
+  </form>
+  <ul id="plist"></ul>
+  <p class="note">Players sit around the table in this order and keep their seats.</p>
+ </div>
+ <div class="panel">
+  <h2>Card packs</h2>
+  <div class="chips" id="cats"></div>
+  <p class="note">Turn on “Our cards” to play with the truths and dares your group writes below.</p>
+ </div>
+ <div class="panel">
+  <h2>Write your own cards</h2>
+  <form id="cform" class="cform">
+   <div class="seg" id="ckind" role="group" aria-label="Card type"><button type="button" data-k="d" class="dd">! Dare</button><button type="button" data-k="t" class="tt">? Truth</button></div>
+   <textarea id="ctext" rows="2" maxlength="200" placeholder="e.g. Sing a song for {p} in a baby voice" aria-label="Card text"></textarea>
+   <div class="crow"><button type="button" class="ghost" id="ins">+ Random player</button><button class="btn" type="submit">Add card</button></div>
+  </form>
+  <p class="note">Tap “+ Random player” to insert {p}. In the game it becomes another player’s name, matched by sex like the other packs.</p>
+  <ul id="clist" class="clist"></ul>
+ </div>
+ <div class="panel">
+  <h2>Match players by sex</h2>
+  <div class="seg" id="match" role="group" aria-label="Match">
+   <button data-m="any">Anyone</button><button data-m="opp">Opposite sex</button><button data-m="same">Same sex</button>
+  </div>
+  <p class="note">Decides who gets picked when a card names another player, like “Hold hands with Ana”.</p>
+  <p class="note" id="mem"></p><button class="link" id="forget">Forget which cards everyone has had</button>
+ </div>
+ <button class="go" id="start" disabled>Let’s play</button>
+</section>
+
+<section id="game" data-s="spin">
+ <div class="top"><button class="ghost" id="back">← Players</button><span id="round" class="note" style="margin:0"></span></div>
+ <div id="who"></div>
+ <div class="table" id="table">
+  <div class="felt" id="felt" role="button" tabindex="0" aria-label="Spin the bottle"></div>
+  <div class="bottle" id="bottle" aria-hidden="true"><svg viewBox="0 0 40 120">
+   <defs><linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#2d7cf0"/><stop offset=".45" stop-color="#8f7bff"/><stop offset="1" stop-color="#ec3a83"/></linearGradient></defs>
+   <rect x="14.5" y="1" width="11" height="9" rx="2.5" fill="#ffd23f"/>
+   <path d="M16 10h8v20c0 6 12 12 12 24v58a7 7 0 0 1-7 7H11a7 7 0 0 1-7-7V54c0-12 12-18 12-24z" fill="url(#gl)" stroke="#ffffff60" stroke-width="1.2"/>
+   <rect x="8" y="66" width="24" height="26" rx="4" fill="#fff" opacity=".92"/>
+   <text x="20" y="85" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="15" fill="#1b0f36">?!</text>
+   <path d="M9 52v52" stroke="#ffffffa0" stroke-width="3" stroke-linecap="round"/>
+  </svg></div>
+  <div id="seats"></div>
+ </div>
+ <p class="hint st s-spin">Tap the table or the button to spin.</p>
+ <button class="spinbtn st s-spin" id="spin">Spin the bottle</button>
+ <div class="pick st s-choose" id="pick">
+  <button class="big t" data-k="t"><span class="s">?</span><span class="l">TRUTH</span></button>
+  <button class="big d" data-k="d"><span class="s">!</span><span class="l">DARE</span></button>
+ </div>
+ <button class="ghost rand st s-choose" id="rand">Can’t decide? Random</button>
+ <div class="card st s-card" id="card" aria-live="polite">
+  <div class="kind"><i id="sym"></i><span id="kind"></span></div>
+  <p id="text"></p><div id="cat"></div>
+ </div>
+ <div class="acts st s-card">
+  <button class="ok" id="done">Done +1</button>
+  <button id="again">New card</button>
+  <button id="skip">Chicken out</button>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const DB={
+classic:{t:["What's the most embarrassing thing that happened to you at school?","What's a secret you've never told anyone here?","What's the biggest lie you've told your parents?","Who was your first crush?","What's your most irrational fear?","What's the weirdest dream you remember?","If you could swap lives with {p} for a day, what would you do?","What's one thing you'd change about yourself?","What's the last thing you searched on your phone?","Have you ever pretended to be sick to skip something?","What's the most childish thing you still do?","What do you honestly think of {p}'s style?","Who here do you trust the most?","What's the worst gift you've ever received?","What's your guilty-pleasure song?","What's the last thing that made you cry?","What's a talent nobody here knows you have?","What's the worst grade you ever hid from your parents?","What's {p}'s most annoying habit?","If you won the lottery tomorrow, what's the first thing you'd buy?","What's a rule you broke that your parents still don't know about?","Who's your favorite person in this room, and why?","What's the longest you've gone without your phone?","What's the pettiest reason you've stopped talking to someone?"],
+d:["Do an impression of {p} until someone guesses who it is.","Speak in a foreign accent until your next turn.","Let {p} choose your phone wallpaper for the rest of the game.","Do 15 jumping jacks while singing the alphabet.","Show everyone the last photo in your gallery.","Let {p} draw something on your hand with a pen.","Balance a spoon on your nose for 10 seconds.","Say the alphabet backwards as fast as you can.","Give {p} a 30-second shoulder massage.","Meow every time someone says your name until your next turn.","Read the last message you sent out loud.","Do your best runway walk across the room.","Try to lick your elbow.","Arm-wrestle {boy}. The loser does 10 push-ups.","Let {girl} pick a song and dance to it for 20 seconds.","Let {p} scroll your camera roll for 20 seconds.","Say a tongue twister 5 times fast — {p} picks it.","Swap seats with {p} and act like them for one round.","Do 20 sit-ups right now.","Keep a straight face for 1 minute while everyone tries to make you laugh.","Let {p} give you a nickname everyone must use tonight.","Talk about yourself in the third person until your next turn.","Hop on one foot every time you stand up until your next turn."]},
+party:{t:["Who here would survive longest in a zombie apocalypse?","Who here is most likely to become famous?","What's the craziest thing you've done at a party?","Which person here would you take to a deserted island?","Rate everyone's dance moves from 1 to 10.","What's the most trouble you've ever been in?","Who here sends the most boring texts?","What's the funniest rumor you've heard about yourself?","If you swapped phones with {p} for a day, what would you hide first?","Who here would you call at 3 AM in an emergency?","What's the silliest thing you've wasted money on?","What's the worst hangout you've ever been on?","Which song should play every time you enter a room?","Have you ever checked an ex's profile? Be honest.","What's the weirdest thing in your bag or pocket right now?","Who here would be the worst roommate?","What's the latest you've ever stayed out?","Who here is the biggest drama queen or king?","What's the most embarrassing thing you've done in front of a crush?","Who here would you trust with your unlocked phone?","What's the craziest excuse you've used to leave somewhere?","Which two people here would make the cutest couple?","Who in this room gives the worst advice?"],
+d:["Dance with no music for 30 seconds.","Sing the chorus of a song chosen by {p}.","Describe {p} in a dramatic movie-trailer voice.","Call a friend and sing them happy birthday.","Swap a piece of clothing (jacket, hat, socks) with {p}.","Do your best viral dance.","Let {p} tickle you for 10 seconds — no laughing!","Hold a plank as long as you can.","Freestyle rap about {p} for 20 seconds.","Pretend to be a news reporter covering this party.","Let everyone take a funny photo of you.","Act out your last fall in slow motion.","Eat a spoonful of a sauce the group chooses.","Talk like a pirate until your next turn.","Let {p} send one emoji from your phone to your last chat.","Make up a cheer for {p} and perform it with moves.","Lip-sync a song the group picks with full drama.","Do the worm, or your best try.","Pretend you're a tour guide and present this room.","Do a 30-second TV ad selling {p} to the group.","Speak only in movie quotes until your next turn.","Let {p} pick a filter and take a selfie for the group chat."]},
+funny:{t:["What's the weirdest food combo you secretly love?","Have you ever walked into a glass door?","What's the dumbest thing you believed as a kid?","What's your most-used emoji?","Have you ever waved at someone who wasn't waving at you?","What's the funniest nickname you've ever had?","If {p} were an animal, what would they be?","Has a drink ever come out of your nose from laughing?","What's the silliest thing you've cried about?","Do you talk to yourself? About what?","What would your autobiography be called?","What's the most embarrassing song on your playlist?","What's the weirdest thing you've done when nobody was watching?","What's the strangest thing you've ever searched online?","What's your worst autocorrect fail?","What's the most ridiculous thing you've ever bought?","Have you ever fallen in public? Tell the story.","What's the weirdest place you've fallen asleep?","Which cartoon character are you most like?","What's the funniest thing that happened in class?","If {p} were a fruit, which one would they be?","What's a word you always pronounce wrong?"],
+d:["Do your best chicken impression for 20 seconds.","Let {p} style your hair as badly as they can.","Speak only in questions until your next turn.","Wear socks on your hands until your next turn.","Do your loudest evil laugh.","Make {p} laugh in 30 seconds — or do 10 squats.","Act out a TV commercial for a random object in the room.","Walk like a crab across the room.","Narrate {p}'s moves like a nature documentary for 30 seconds.","Whisper everything until your next turn.","Make up a four-line poem about {p}.","Do 10 squats shouting “I am a banana!”","Talk like a robot until your next turn.","Try to juggle three things the group picks.","Pretend to be a waiter and take everyone's order.","Do a weather report for this room.","Cry like a baby until someone laughs.","Make your ugliest face and let {p} photograph it.","Explain how to make a sandwich like it's rocket science.","The floor is lava until your next turn.","Wear something backwards for one round.","Sing everything you say until your next turn."]},
+flirty:{t:["Who here do you find the most attractive?","What's your type?","Have you ever had a crush on someone in this room?","What's the first thing you noticed about {p}?","Would you go on a date with {p}? Why or why not?","What's the cheesiest pickup line you know?","Who was your last crush?","What's your idea of a perfect first date?","What's the most romantic thing someone has done for you?","Rate {p}'s smile from 1 to 10.","Have you ever been rejected? What happened?","What's something {p} does that you find cute?","What's the best compliment you've ever received?","What do you find most attractive in a person?","Who here has the nicest eyes?","What's the most awkward moment you've had with a crush?","Have you ever written a love letter or note?","What's a dealbreaker for you?","Who here would you want next to you at the cinema?","What's the sweetest thing {p} has ever done?","Have you ever had a secret admirer, or been one?","Who here would you take to a school dance?"],
+d:["Use your best pickup line on {p}.","Look into {p}'s eyes for 20 seconds without laughing.","Hold hands with {p} until your next turn.","Give {p} a sincere compliment.","Serenade {p} with a love song.","Slow dance with {p} for 30 seconds.","Kiss {p}'s hand like royalty.","Let {p} write a word on your arm.","Describe your dream date with {p}.","Sit next to {p} for the next 3 rounds.","Give {p} a 10-second hug.","Tell {p} which celebrity they remind you of.","Write {p} a two-line love poem and read it out loud.","Feed {p} a snack like you're on a romantic date.","Draw a heart on {p}'s hand.","Propose to {p} on one knee with a paper ring.","Let {p} fix your hair any way they like.","Wink at {p} every time they speak until your next turn.","Act out a first date with {p} for one minute.","Tell {p} three things you like about them.","Rest your head on {p}'s shoulder for one round.","Recreate a famous movie romance scene with {p}."]},
+wild:{t:["What's the weirdest thing you've ever eaten?","What's the strangest habit you have when you're alone?","What's the most disgusting thing you've ever done on a dare?","If you had to marry someone here tomorrow, who would it be?","What's the wildest thing you'd do for 1000 euros?","What's the grossest thing you've ever found in your room?","Which person here would you trust to cut your hair blindfolded?","What's the most chaotic thing you've done without anyone finding out?","Who here would you swap bodies with for a week?","What's the weirdest thing you've ever smelled?","What's the most dramatic way you've ended a friendship?","What's one thing you'd never tell {p}?","Who in this room have you had a crush on, even for a day?","What's the biggest secret you've kept from your best friend?","What's something you've done that you still feel guilty about?","Who here do you think talks about you behind your back?","What's the meanest thing you've ever said to someone?","Have you ever liked a friend's partner? Who?","What's the most embarrassing message you've ever sent to a crush?","What do you really think of {p}? Be completely honest.","What's a lie you've told someone in this room?","When were you most jealous of someone here?","Who was the last person you checked out online, and why?","What's your biggest regret from this year?","If you could erase one memory, which would it be?","Who here would you never date, and why?","What's something about you that would shock everyone here?","What's the worst thing you've done to a sibling or cousin?","What's something you pretend to like but secretly hate?","Have you ever read someone's messages without them knowing?","What's a rumor about you that's actually true?","Who here do you think will get married first?","What's the most awkward family moment you've lived through?","Who did you last cry over?","Have you ever ghosted someone? Why?","What's the worst thing you've said about someone here?","What's the most rebellious thing you've ever done?","What are you scared people will find out about you?","Have you ever been caught doing something you shouldn't? What?","Whose family here would you swap into for a month?","What's the craziest thing you've done because someone dared you?","What's your toxic trait?","Who here do you think has a secret crush right now?","What's the most embarrassing thing in your search history?","What's the longest you've held a grudge, and against who?","What's something you did that your parents must never see?","Who here would you pick to be stuck in an elevator with for 5 hours?","What's the worst decision you made this year?","Rank everyone here from most to least likely to keep a secret.","If you had to unfollow one person here, who would it be?"],
+d:["Do 5 push-ups with {p} sitting on your back.","Dance with {p} like you're in a cheesy 80s movie for 30 seconds.","Act out giving birth — {p} is the panicking doctor.","Act out getting hit in the balls in super slow motion. Make it dramatic.","Carry {p} on your back across the room.","Wheelbarrow-walk across the room holding {p}'s legs.","Let {p} feed you something from the kitchen blindfolded.","Re-enact a dramatic soap-opera breakup with {p}.","Do a slow-motion action-movie fight scene with {p}.","Be {p}'s pet dog until your next turn: bark, beg and fetch.","Tie your leg to {p}'s and walk around the room three-legged.","Do your most dramatic death scene, then let {p} revive you with a speech.","Let {p} give you a full makeover with whatever's nearby.","Act like a mother bird and 'feed' {p} a snack.","Do an interpretive dance about your last breakup — {p} plays your ex.","Hold an ice cube in your hand until it melts or until your next turn.","Hold {p}'s hands, spin 10 times together, then try to walk straight.","Let the group pick two random foods and eat them together.","Build a human pyramid with everyone willing — you're on the bottom.","Chicken fight: get on {p}'s shoulders and battle another pair (soft floor only!).","Carry a pillow between you and {p} using only your foreheads across the room.","Do 10 squats while carrying {p} piggyback.","Wall-sit for 60 seconds while {p} tries to make you laugh.","Hold {p} in a bridal carry for 15 seconds.","Hold a plank while {p} reads you a poem. Fall early and do 10 push-ups.","Leg-wrestle {p}. The loser takes the next dare too.","Crawl under the legs of every player like a tunnel.","Do a cartwheel, a forward roll, or your best attempt at both.","Sing a love song on a voice call to the 5th person in your contacts.","Do a dramatic reading of the last 5 messages in your group chat.","Perform a 30-second stand-up comedy set about {p}.","Let {p} post a story from your phone with any caption they choose.","Do a full catwalk show with live commentary from {p}.","Rap an apology to your ex or a teacher and play the recording to the group.","Act out your morning routine in exaggerated slow motion.","Sing every sentence opera-style until your next turn.","Call your mom and say you're becoming a professional clown. Hold it for 20 seconds.","Show the group your most-played song and dance to it with full commitment.","Eat a spoonful of a weird mix the group makes (safe kitchen foods only).","Let {p} smell your sock and rate it out loud.","Piggyback race: carry {p} against another pair.","Let everyone draw a tiny doodle on your arm.","Lie on the floor while {p} performs a dramatic TV-hospital rescue on you.","Sumo-wrestle {p} on a soft floor — pushing only.","Balance a book on your head for 30 seconds while {p} tries to distract you.","Do 10 push-ups while {p} counts like an army sergeant.","Propose dramatically to the nearest object — {p} officiates the wedding.","Let {p} control your every move with voice commands for 1 minute.","Eat something spicy the group chooses.","Act out a video call where {p} is your furious boss firing you.","Crab-walk race against {p}.","Let {p} squeeze lemon juice into your mouth."]}};
+const PACKS=[['classic','Classic'],['party','Party'],['funny','Funny'],['flirty','Flirty'],['wild','Wild'],['custom','Our cards']];
+const NAMES=Object.fromEntries(PACKS);
+const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let st=Object.assign({players:[],cats:['classic','party','funny'],match:'any'},load('tod-v1',{}));
+if(!st.custom||!Array.isArray(st.custom.t))st.custom={t:[],d:[]};DB.custom=st.custom;
+st.cats=st.cats.filter(c=>DB[c]);if(!st.cats.length)st.cats=['classic'];
+let seen=load('tod-seen',{});
+const save=()=>put('tod-v1',st);
+let sex='m',cur=-1,last=-1,kind='t',lastUsed=new Map(),drawN=0,turns=[],rot=0,busy=false;
+
+let ck='d';
+function renderSetup(){
+ $('#cats').innerHTML=PACKS.map(([c,n])=>`<button class="chip${c==='wild'?' wild':''}${c==='custom'?' own':''}" data-c="${c}">${n} <small>${DB[c].t.length+DB[c].d.length}</small></button>`).join('');
+ $('#clist').innerHTML=['d','t'].flatMap(k=>st.custom[k].map((t,i)=>`<li class="cc ${k}"><i>${k==='t'?'?':'!'}</i><span>${esc(t)}</span><button class="x" data-k="${k}" data-i="${i}" aria-label="Delete card">×</button></li>`)).join('')||'<li class="empty">No cards yet. Everyone can add their own!</li>';
+ $$('#ckind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===ck));
+ $('#plist').innerHTML=st.players.map((p,i)=>`<li class="pl ${p.sex}"><span class="badge">${p.sex==='m'?'♂&#xFE0E;':'♀&#xFE0E;'}</span><span>${esc(p.name)}</span><button class="x" data-i="${i}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('')||'<li class="empty">Add at least 2 players to start.</li>';
+ $$('#cats .chip').forEach(b=>b.setAttribute('aria-pressed',st.cats.includes(b.dataset.c)));
+ $$('#match button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.match));
+ $('#start').disabled=st.players.length<2;
+ const n=Object.values(seen).reduce((a,o)=>a+Object.keys(o).length,0);
+ $('#mem').textContent=n?`The game remembers ${n} cards your players have already had, so they get new ones first.`:'Each player gets cards they haven’t had before, across games.';
+}
+$$('.sex button').forEach(b=>b.onclick=()=>{sex=b.dataset.s;$$('.sex button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('#addf').onsubmit=e=>{e.preventDefault();const n=$('#name').value.trim();if(!n)return;
+ if(st.players.length>=14){$('#name').value='';return}
+ st.players.push({name:n,sex,score:0});$('#name').value='';$('#name').focus();save();renderSetup()};
+$('#plist').onclick=e=>{const b=e.target.closest('.x');if(!b)return;st.players.splice(+b.dataset.i,1);save();renderSetup()};
+$('#cats').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const c=b.dataset.c;
+ if(st.cats.includes(c)){if(st.cats.length>1)st.cats=st.cats.filter(x=>x!==c)}else st.cats.push(c);save();renderSetup()};
+$('#match').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.match=b.dataset.m;save();renderSetup()};
+$('#ckind').onclick=e=>{const b=e.target.closest('button');if(!b)return;ck=b.dataset.k;renderSetup()};
+$('#ins').onclick=()=>{const t=$('#ctext'),a=t.selectionStart??t.value.length;t.value=t.value.slice(0,a)+'{p}'+t.value.slice(t.selectionEnd??a);t.focus();t.selectionStart=t.selectionEnd=a+3};
+$('#cform').onsubmit=e=>{e.preventDefault();const v=$('#ctext').value.replace(/\s+/g,' ').trim();if(!v)return;
+ if(!st.custom[ck].includes(v))st.custom[ck].unshift(v);if(!st.cats.includes('custom'))st.cats.push('custom');$('#ctext').value='';save();renderSetup()};
+$('#clist').onclick=e=>{const b=e.target.closest('.x');if(!b)return;st.custom[b.dataset.k].splice(+b.dataset.i,1);save();renderSetup()};
+$('#forget').onclick=()=>{seen={};put('tod-seen',seen);renderSetup()};
+
+$('#start').onclick=()=>{st.players.forEach(p=>p.score=0);turns=st.players.map(()=>0);lastUsed.clear();drawN=0;cur=-1;last=-1;
+ document.body.classList.add('playing');scrollTo(0,0);renderSeats();setState('spin');$('#who').textContent='Spin the bottle!'};
+$('#back').onclick=()=>{document.body.classList.remove('playing');save();renderSetup()};
+
+function setState(s){$('#game').dataset.s=s;$('#round').textContent='Round '+(Math.min(...turns)+1)}
+function renderSeats(bump){
+ const n=st.players.length,small=innerWidth<600;
+ $('#seats').innerHTML=st.players.map((p,i)=>{const a=i/n*2*Math.PI,r=small?40:41;
+  return `<div class="seat${i===cur?' on':''}" style="left:${50+r*Math.sin(a)}%;top:${50-r*Math.cos(a)}%"><div class="av ${p.sex}-bg">${esc(p.name.slice(0,1).toUpperCase())}<b${i===bump?' class="pop"':''}>${p.score}</b></div><span>${esc(p.name)}</span></div>`}).join('');
+}
+addEventListener('resize',()=>{if(document.body.classList.contains('playing'))renderSeats()});
+
+function chooseNext(){
+ const n=st.players.length,idx=st.players.map((_,i)=>i).filter(i=>n<3||i!==last),min=Math.min(...idx.map(i=>turns[i]));
+ const w=idx.map(i=>1/Math.pow(1+turns[i]-min,3));let r=Math.random()*w.reduce((a,b)=>a+b,0);
+ for(let k=0;k<idx.length;k++){r-=w[k];if(r<=0)return idx[k]}return idx[idx.length-1];
+}
+function spin(){
+ if(busy||$('#game').dataset.s!=='spin')return;busy=true;$('#spin').disabled=true;
+ const n=st.players.length,win=chooseNext(),seg=360/n,target=win*seg+(Math.random()-.5)*seg*.5;
+ rot+=1440+Math.floor(Math.random()*2)*360+(((target-rot)%360)+360)%360;
+ cur=-1;renderSeats();$('#who').textContent='Spinning…';$('#who').classList.remove('land');
+ const tb=$('#table');tb.classList.add('spinning');$('#bottle').style.transform=`translate(-50%,-50%) rotate(${rot}deg)`;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let ticker=reduce?0:setInterval(()=>{$('#who').textContent=rand(st.players).name},110);
+ setTimeout(()=>{clearInterval(ticker);tb.classList.remove('spinning');cur=win;last=win;turns[win]++;renderSeats();
+  const w=$('#who');w.textContent=st.players[win].name+', truth or dare?';void w.offsetWidth;w.classList.add('land');
+  busy=false;$('#spin').disabled=false;setState('choose');
+  setTimeout(()=>$('#pick').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'}),150)},reduce?300:3900);
+}
+$('#felt').onclick=spin;$('#felt').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();spin()}};$('#spin').onclick=spin;
+
+function draw(k){
+ kind=k;const me=st.players[cur],others=st.players.filter((_,i)=>i!==cur);
+ const fit=p=>st.match==='any'||(st.match==='opp'?p.sex!==me.sex:p.sex===me.sex);
+ let cand=others.filter(fit);if(!cand.length)cand=others;
+ const boys=others.filter(p=>p.sex==='m'),girls=others.filter(p=>p.sex==='f');
+ let pool=[];st.cats.forEach(c=>DB[c][k].forEach(text=>pool.push({c,text,key:k+'|'+text})));
+if(!pool.length)['classic','party','funny'].forEach(c=>DB[c][k].forEach(text=>pool.push({c,text,key:k+'|'+text})));
+ pool=pool.filter(x=>(!x.text.includes('{boy}')||boys.length)&&(!x.text.includes('{girl}')||girls.length));
+ const mine=seen[me.name]||(seen[me.name]={});
+ const cool=Math.max(10,st.players.length*3);
+ const cost=x=>(mine[x.key]?2:0)+(lastUsed.has(x.key)&&drawN-lastUsed.get(x.key)<cool?1:0);
+ let best=Math.min(...pool.map(cost));
+ if(best>=2){pool.forEach(x=>delete mine[x.key]);best=Math.min(...pool.map(cost))}
+ const x=rand(pool.filter(y=>cost(y)===best));
+ mine[x.key]=1;lastUsed.set(x.key,++drawN);put('tod-seen',seen);
+ const tag=p=>`<b class="tag ${p.sex}">${esc(p.name)}</b>`;
+ const pickP=()=>rand(cand);
+ $('#text').innerHTML=esc(x.text).replace(/\{p\}/g,()=>tag(pickP())).replace('{boy}',()=>tag(rand(boys))).replace('{girl}',()=>tag(rand(girls)));
+ $('#sym').textContent=k==='t'?'?':'!';$('#kind').textContent=me.name+' · '+(k==='t'?'TRUTH':'DARE');$('#cat').textContent=NAMES[x.c]+' pack';
+ const card=$('#card');card.className='card st s-card '+k;card.style.animation='none';void card.offsetWidth;card.style.animation='';
+ setState('card');scrollTo({top:0,behavior:'smooth'});
+}
+$('#pick').onclick=e=>{const b=e.target.closest('.big');if(b)draw(b.dataset.k)};
+$('#rand').onclick=()=>draw(Math.random()<.5?'t':'d');
+$('#again').onclick=()=>draw(kind);
+function advance(){setState('spin');$('#who').textContent='Spin the bottle!';renderSeats()}
+$('#done').onclick=()=>{st.players[cur].score++;const c=cur;confetti();setTimeout(()=>{advance();renderSeats(c)},900)};
+$('#skip').onclick=advance;
+
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+function confetti(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;cv.width=innerWidth;cv.height=innerHeight;
+ const cols=['#ec3a83','#52bfff','#ffd23f','#b02fc4','#ffffff','#2d7cf0'];
+ for(let i=0;i<140;i++)parts.push({x:innerWidth/2,y:innerHeight*.45,vx:(Math.random()-.5)*16,vy:Math.random()*-16-4,r:Math.random()*6+4,c:rand(cols),a:Math.random()*6,va:(Math.random()-.5)*.4,life:120});
+ if(!raf)tick();
+}
+function tick(){
+ cx.clearRect(0,0,cv.width,cv.height);
+ parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.45;p.vx*=.99;p.a+=p.va;p.life--;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()});
+ parts=parts.filter(p=>p.life>0&&p.y<cv.height+20);
+ raf=parts.length?requestAnimationFrame(tick):0;
+}
+renderSetup();
+}
+</script>
+<script>
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+</script>
+</body></html>
