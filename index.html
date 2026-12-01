@@ -82,6 +82,16 @@ ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px
 #bkind .aa{--c:linear-gradient(90deg,var(--pink),var(--blue))}#bkind button,#cfilt button{flex:1}
 .lhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}.lhead h2{margin:0}
 #cpage .clist{max-height:none;overflow:visible}
+#cpage .clist .cc{animation:none}
+.search{width:100%;height:52px;border-radius:16px;border:2px solid var(--line);background:#0003;color:#fff;font:inherit;font-size:17px;padding:0 16px;margin:10px 0}
+.search::placeholder{color:#ffffff80}
+.chips.sm{gap:6px;margin-bottom:10px}.chips.sm .chip{min-height:38px;padding:0 13px;font-size:15px}
+.cc span small{display:block;font-size:12px;color:var(--soft);margin-top:2px}
+.cc mark{background:var(--gold);color:var(--bg);border-radius:4px;padding:0 2px}
+.cc.editing{flex-direction:column;align-items:stretch;padding:10px;background:#0005;box-shadow:0 0 0 2px var(--gold)}
+.cc.editing textarea{width:100%;border-radius:12px;border:2px solid var(--line);background:#0004;color:#fff;font:inherit;font-size:17px;padding:10px 12px;resize:vertical}
+.erow{display:flex;flex-wrap:wrap;gap:8px}.erow .btn,.erow .ghost{min-height:44px;padding:0 16px}.erow .del{color:#ff8fb6}
+.more{display:block;margin:10px auto 0}
 .brow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.brow #badd{grid-column:1/-1}
 #bnote.good{color:var(--gold);font-weight:600}
 .btn:disabled{opacity:.45}
@@ -177,7 +187,7 @@ ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px
  <div class="panel">
   <h2>Write your own cards</h2>
   <p class="note" id="ownsum" style="margin:0 0 12px"></p>
-  <button class="btn wide" id="opencards">✎ Write or paste cards →</button>
+  <button class="btn wide" id="opencards">✎ Write, edit or search cards →</button>
  </div>
  <div class="panel">
   <h2>Match players by sex</h2>
@@ -192,7 +202,7 @@ ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px
 
 <section id="cpage" data-m="one">
  <div class="top"><button class="ghost" id="cback">← Back</button><span id="ccount" class="note" style="margin:0"></span></div>
- <h2 class="ptitle">Our cards</h2>
+ <h2 class="ptitle">Cards</h2>
  <div class="panel">
   <div class="seg tabs" id="cmode" role="group" aria-label="How to add"><button type="button" data-m="one">Write one</button><button type="button" data-m="many">Paste a list</button></div>
   <form id="cform" class="cform">
@@ -210,9 +220,14 @@ ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px
   </form>
  </div>
  <div class="panel">
-  <div class="lhead"><h2>Your cards</h2></div>
+  <div class="lhead"><h2>All cards</h2><span class="note" id="lcount" style="margin:0"></span></div>
+  <input id="q" type="search" class="search" placeholder="Search words, e.g. dance" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Search all cards">
+  <div class="chips sm" id="pfilt" role="group" aria-label="Pack"></div>
   <div class="seg" id="cfilt" role="group" aria-label="Show"><button type="button" data-f="all">All</button><button type="button" data-f="d" class="dd">Dares</button><button type="button" data-f="t" class="tt">Truths</button></div>
   <ul id="clist" class="clist"></ul>
+  <button class="ghost more" id="more" style="display:none">Show more</button>
+  <p class="note">Tap ✎ to edit or delete any card, including the built-in packs. Changes are saved on this phone.</p>
+  <button class="link" id="restore">Undo all changes to built-in packs</button>
   <button class="link" id="cwipe">Delete all our cards</button>
  </div>
 </section>
@@ -272,25 +287,28 @@ const NAMES=Object.fromEntries(PACKS);
 const load=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let st=Object.assign({players:[],cats:['classic','party','funny'],match:'any'},load('tod-v1',{}));
+const BASE=JSON.parse(JSON.stringify(DB)); // untouched built-in packs
 if(!st.custom||!Array.isArray(st.custom.t))st.custom={t:[],d:[]};DB.custom=st.custom;
+if(!st.over||typeof st.over!=='object')st.over={}; // edits to built-in cards: "pack|kind|original" -> new text (null = deleted)
+const okey=(c,k,t)=>c+'|'+k+'|'+t;
+function applyOver(){for(const c in BASE)for(const k of ['t','d'])DB[c][k]=BASE[c][k].map(t=>{const o=okey(c,k,t);return o in st.over?st.over[o]:t}).filter(Boolean)}
+applyOver();
 st.cats=st.cats.filter(c=>DB[c]);if(!st.cats.length)st.cats=['classic'];
 let seen=load('tod-seen',{});
 const save=()=>put('tod-v1',st);
 let sex='m',cur=-1,last=-1,kind='t',lastUsed=new Map(),drawN=0,turns=[],rot=0,busy=false;
 
-let ck='d',bk='d',cf='all';
+let ck='d',bk='d',cf='all',pf='all',q='',editId=null,shown=60;
 function renderSetup(){
  $('#cats').innerHTML=PACKS.map(([c,n])=>`<button class="chip${c==='wild'?' wild':''}${c==='custom'?' own':''}" data-c="${c}">${n} <small>${DB[c].t.length+DB[c].d.length}</small></button>`).join('');
  const nd=st.custom.d.length,nt=st.custom.t.length,on=st.cats.includes('custom');
  $('#ownsum').textContent=nd+nt?`${nd} dare${nd===1?'':'s'} and ${nt} truth${nt===1?'':'s'} written by your group.`+(on?' “Our cards” is on.':' Turn on “Our cards” above to play them.'):'Write cards one at a time or paste a whole list at once.';
  $('#ccount').textContent=`${nd} dares · ${nt} truths`;
- const ks=cf==='all'?['d','t']:[cf];
- $('#clist').innerHTML=ks.flatMap(k=>st.custom[k].map((t,i)=>`<li class="cc ${k}"><i>${k==='t'?'?':'!'}</i><span>${esc(t)}</span><button class="x" data-k="${k}" data-i="${i}" aria-label="Delete card">×</button></li>`)).join('')||`<li class="empty">${nd+nt?'None of this type yet.':'No cards yet. Everyone can add their own!'}</li>`;
+ renderList();
  $('#cwipe').style.display=nd+nt?'':'none';
  $$('#ckind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===ck));
  $$('#bkind button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===bk));
- $$('#cfilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===cf));
- $$('#cmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===$('#cpage').dataset.m));
+  $$('#cmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===$('#cpage').dataset.m));
  $('#plist').innerHTML=st.players.map((p,i)=>`<li class="pl ${p.sex}"><span class="badge">${p.sex==='m'?'♂&#xFE0E;':'♀&#xFE0E;'}</span><span>${esc(p.name)}</span><button class="x" data-i="${i}" aria-label="Remove ${esc(p.name)}">×</button></li>`).join('')||'<li class="empty">Add at least 2 players to start.</li>';
  $$('#cats .chip').forEach(b=>b.setAttribute('aria-pressed',st.cats.includes(b.dataset.c)));
  $$('#match button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===st.match));
@@ -312,7 +330,62 @@ $('#cform').onsubmit=e=>{e.preventDefault();const v=$('#ctext').value.replace(/\
  const dup=st.custom[ck].some(x=>x.toLowerCase()===v.toLowerCase());
  if(!dup)st.custom[ck].unshift(v);if(!st.cats.includes('custom'))st.cats.push('custom');$('#ctext').value='';save();renderSetup();
  $('#cnote').textContent=dup?'You already have that card.':(ck==='t'?'Truth':'Dare')+' added ✓';$('#ctext').focus()};
-$('#clist').onclick=e=>{const b=e.target.closest('.x');if(!b)return;st.custom[b.dataset.k].splice(+b.dataset.i,1);save();renderSetup()};
+// ---- All cards: search + edit ----
+const fold=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’‘]/g,"'");
+function allCards(){
+ const out=[];
+ st.custom.d.forEach((t,i)=>out.push({c:'custom',k:'d',i,text:t}));st.custom.t.forEach((t,i)=>out.push({c:'custom',k:'t',i,text:t}));
+ for(const [c] of PACKS){if(c==='custom')continue;for(const k of ['d','t'])BASE[c][k].forEach((orig,i)=>{const o=okey(c,k,orig);
+  if(o in st.over&&!st.over[o])return;out.push({c,k,i,text:o in st.over?st.over[o]:orig,edited:o in st.over})})}
+ return out;
+}
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function hl(text,words){
+ if(!words.length)return esc(text);
+ const re=new RegExp('('+words.map(reEsc).join('|')+')','gi');
+ return text.split(re).map((part,j)=>j%2?`<mark>${esc(part)}</mark>`:esc(part)).join('');
+}
+function renderList(){
+ const all=allCards(),words=fold(q).split(/\s+/).filter(Boolean);
+ const counts={all:0};
+ const hits=all.filter(x=>(cf==='all'||x.k===cf)&&(!words.length||words.every(w=>fold(x.text).includes(w))));
+ hits.forEach(x=>{counts.all++;counts[x.c]=(counts[x.c]||0)+1});
+ $('#pfilt').innerHTML=[['all','All packs'],...PACKS].map(([c,n])=>`<button class="chip${c==='custom'?' own':''}" data-p="${c}" aria-pressed="${pf===c}">${n} <small>${counts[c]||0}</small></button>`).join('');
+ $$('#cfilt button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===cf));
+ const list=hits.filter(x=>pf==='all'||x.c===pf);
+ $('#lcount').textContent=`${list.length} card${list.length===1?'':'s'}`;
+ const raw=q.trim().split(/\s+/).filter(Boolean);
+ $('#clist').innerHTML=list.slice(0,shown).map(x=>{const id=`${x.c}|${x.k}|${x.i}`;
+  if(id===editId)return `<li class="cc ${x.k} editing" data-id="${esc(id)}"><textarea id="etext" rows="3" maxlength="300" aria-label="Edit card">${esc(x.text)}</textarea><div class="erow"><button class="btn" data-a="save">Save</button><button class="ghost" data-a="cancel">Cancel</button><button class="ghost del" data-a="del">Delete</button>${x.edited?'<button class="ghost" data-a="orig">Use original</button>':''}</div></li>`;
+  return `<li class="cc ${x.k}" data-id="${esc(id)}"><i>${x.k==='t'?'?':'!'}</i><span>${hl(x.text,raw)}<small>${NAMES[x.c]}${x.edited?' · edited':''}</small></span><button class="x" data-a="edit" aria-label="Edit card">✎</button></li>`}).join('')
+  ||`<li class="empty">${words.length?'No cards match “'+esc(q.trim())+'”.':(pf==='custom'?'No cards yet. Everyone can add their own!':'No cards here.')}</li>`;
+ const left=list.length-shown;$('#more').style.display=left>0?'':'none';$('#more').textContent=`Show more (${left} left)`;
+ const nEd=Object.keys(st.over).length;$('#restore').style.display=nEd?'':'none';$('#restore').textContent=`Undo all ${nEd} change${nEd===1?'':'s'} to built-in packs`;
+ const ta=$('#etext');if(ta){ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}
+}
+function findCard(id){const [c,k,i]=id.split('|');return {c,k,i:+i}}
+$('#clist').onclick=e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const li=b.closest('li'),{c,k,i}=findCard(li.dataset.id),a=b.dataset.a;
+ if(a==='edit'){editId=li.dataset.id;renderList();return}
+ if(a==='cancel'){editId=null;renderList();return}
+ if(c==='custom'){
+  if(a==='del')st.custom[k].splice(i,1);
+  if(a==='save'){const v=$('#etext').value.replace(/\s+/g,' ').trim();if(v)st.custom[k][i]=v;else st.custom[k].splice(i,1)}
+ }else{
+  const orig=BASE[c][k][i],o=okey(c,k,orig);
+  if(a==='del')st.over[o]=null;
+  if(a==='orig')delete st.over[o];
+  if(a==='save'){const v=$('#etext').value.replace(/\s+/g,' ').trim();if(!v)st.over[o]=null;else if(v===orig)delete st.over[o];else st.over[o]=v}
+  applyOver();
+ }
+ editId=null;save();renderSetup();
+};
+$('#q').addEventListener('input',e=>{q=e.target.value;editId=null;shown=60;renderList()});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.blur()});
+$('#pfilt').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;pf=b.dataset.p;editId=null;shown=60;renderList()};
+$('#more').onclick=()=>{shown+=100;renderList()};
+$('#restore').onclick=()=>{const n=Object.keys(st.over).length;if(!confirm(`Undo all ${n} change${n===1?'':'s'} to the built-in packs? Edited and deleted cards go back to the originals.`))return;
+ st.over={};applyOver();editId=null;save();renderSetup()};
 
 // ---- Cards page (its own screen, reachable at #cards) ----
 function showView(){
@@ -324,7 +397,7 @@ $('#cback').onclick=()=>{if(history.state&&history.state.cards)history.back();el
 addEventListener('popstate',showView);
 $('#cmode').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#cpage').dataset.m=b.dataset.m;renderSetup();bPreview()};
 $('#bkind').onclick=e=>{const b=e.target.closest('button');if(!b)return;bk=b.dataset.k;renderSetup();bPreview()};
-$('#cfilt').onclick=e=>{const b=e.target.closest('button');if(!b)return;cf=b.dataset.f;renderSetup()};
+$('#cfilt').onclick=e=>{const b=e.target.closest('button');if(!b)return;cf=b.dataset.f;editId=null;shown=60;renderList()};
 $('#cwipe').onclick=()=>{const n=st.custom.d.length+st.custom.t.length;
  if(!confirm(`Delete all ${n} of your own cards? This can’t be undone.`))return;st.custom.d.length=0;st.custom.t.length=0;save();renderSetup();bPreview()};
 
@@ -345,7 +418,7 @@ function parseBulk(raw){
   if(l.length<2)continue;
   if(!k)k=sec||(bk==='a'?(/\?\s*$/.test(l)?'t':'d'):bk);
   const key=k+'|'+l.toLowerCase();
-  if(seenNow.has(key)||st.custom[k].some(x=>x.toLowerCase()===l.toLowerCase())){dupes++;continue}
+  if(seenNow.has(key)||Object.values(DB).some(pk=>pk[k].some(x=>x.toLowerCase()===l.toLowerCase()))){dupes++;continue}
   seenNow.add(key);out.push({k,text:l});
  }
  return {cards:out,dupes};
@@ -354,7 +427,7 @@ const plural=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
 function bPreview(){
  const {cards,dupes}=parseBulk($('#btext').value),d=cards.filter(c=>c.k==='d').length,t=cards.length-d;
  const n=$('#bnote');n.classList.remove('good');
- n.textContent=cards.length?`Found ${plural(cards.length,'card')}: ${plural(d,'dare')}, ${plural(t,'truth')}.`+(dupes?` ${plural(dupes,'duplicate')} skipped.`:''):(dupes?`All ${plural(dupes,'card')} are already in your list.`:'');
+ n.textContent=cards.length?`Found ${plural(cards.length,'card')}: ${plural(d,'dare')}, ${plural(t,'truth')}.`+(dupes?` ${plural(dupes,'duplicate')} skipped.`:''):(dupes?`All ${plural(dupes,'card')} are already in the game.`:'');
  $('#badd').disabled=!cards.length;$('#badd').textContent=cards.length?`Add ${plural(cards.length,'card')}`:'Add cards';
 }
 $('#btext').addEventListener('input',bPreview);

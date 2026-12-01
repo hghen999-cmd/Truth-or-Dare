@@ -1,6 +1,6 @@
 // Offline support: caches the whole game on first visit.
 // When you change any file, bump VERSION so phones pick up the update.
-const VERSION = 'tod-v2';
+const VERSION = 'tod-v3';
 const FILES = [
   './',
   './index.html',
